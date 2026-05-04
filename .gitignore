@@ -1,0 +1,8 @@
+*.ckpt
+*.pth
+*.onnx
+*.bag
+build/
+devel/
+install/
+logs/

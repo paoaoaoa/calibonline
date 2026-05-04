@@ -1,0 +1,33 @@
+终端 1 (roscore)          ← ROS "总机"，所有节点注册到这里
+    ↑
+终端 2 (rosbag play)      ← 发布 /kitti/camera_color_left/image_raw
+    ↓
+终端 3 (inference.py)     ← 订阅图像，发布 /img_depth
+    ↓
+终端 4 (calib_online)     ← 订阅 /img_depth 和 /kitti/velo/pointcloud，做标定
+
+终端3
+conda activate depth1
+export LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libtiff.so.5
+export PYTHONPATH=/home/zyh/miniconda3/envs/depth1/lib/python3.8/site-packages:/opt/ros/noetic/lib/python3/dist-packages:/usr/lib/python3/dist-packages
+cd home/zyh/catkin_ws/src/CalibOnline/depthV3
+source ~/catkin_ws/devel/setup.bash
+python inference.py --config configs/v3/kitti_raw.txt --ckpt_path ckpts/kitti_scv3/epoch=75-val_loss=0.1438.ckptcd ..
+
+
+终端2 播放 KITTI bag 数据
+conda activate depth1
+export LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libtiff.so.5
+export PYTHONPATH=/home/zyh/miniconda3/envs/depth1/lib/python3.8/site-packages:/opt/ros/noetic/lib/python3/dist-packages:/usr/lib/python3/dist-packages
+
+cd ~/catkin_ws/src/CalibOnline/dataset
+rosbag play kitti_2011_09_30_drive_0027_synced.bag
+
+终端4 启动在线标定节点
+conda activate depth1
+export LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libtiff.so.5
+export PYTHONPATH=/home/zyh/miniconda3/envs/depth1/lib/python3.8/site-packages:/opt/ros/noetic/lib/python3/dist-packages:/usr/lib/python3/dist-packages
+
+cd ~/catkin_ws/src/CalibOnline
+source ~/catkin_ws/devel/setup.bash
+roslaunch calib_online run_outdoor_kitti.launch

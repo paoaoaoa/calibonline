@@ -29,7 +29,7 @@ def load_model(args):
     use sc-depthv3
     """
     system = SC_DepthV3(args)
-    system = system.load_from_checkpoint(args.ckpt_path, strict=False)
+    system = SC_DepthV3.load_from_checkpoint(args.ckpt_path, strict=False)
     global model
     model = system.depth_net
     model.cuda()
